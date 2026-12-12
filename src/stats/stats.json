@@ -1,0 +1,143 @@
+{
+  "schemaVersion": "1.0.0",
+  "layout": {
+    "placement": "bottomDock",
+    "platformAdapters": {
+      "iOS": {
+        "maxVisibleExtensions": 5,
+        "graphHeight": 64,
+        "compactMode": true
+      },
+      "macOS": {
+        "maxVisibleExtensions": 10,
+        "graphHeight": 96,
+        "compactMode": false
+      }
+    }
+  },
+  "targetContext": {
+    "provider": "gitlab",
+    "entityType": "group",
+    "identifier": "gitlab-org/cloud-native",
+    "displayName": "Cloud Native Group",
+    "activeProjectsCount": 14,
+    "projectFilter": "all"
+  },
+  "timelineCursor": {
+    "currentTimestamp": "2026-12-12T14:30:00Z",
+    "formattedDate": "Dec 12, 2026",
+    "relativeLabel": "Day 412 of 540",
+    "progressRatio": 0.763,
+    "activeCommitHash": "9f82c1a",
+    "activeProjectName": "ingress-controller"
+  },
+  "extensionMetrics": {
+    "indexingMode": "unbounded_dynamic",
+    "totalTrackedFiles": 4820,
+    "distinctExtensionCount": 47,
+    "fallbackRule": {
+      "noExtensionLabel": "Extensionless (Makefile, Dockerfile, etc.)",
+      "unknownColorHex": "#8E8E93",
+      "hashColorFromExtensionString": true
+    },
+    "breakdown": [
+      {
+        "extension": ".go",
+        "displayName": "Go",
+        "colorHex": "#00ADD8",
+        "fileCount": 1640,
+        "percentage": 34.02,
+        "deltaSinceLastBucket": 12
+      },
+      {
+        "extension": ".swift",
+        "displayName": "Swift",
+        "colorHex": "#F05138",
+        "fileCount": 980,
+        "percentage": 20.33,
+        "deltaSinceLastBucket": 5
+      },
+      {
+        "extension": ".c",
+        "displayName": "C",
+        "colorHex": "#555555",
+        "fileCount": 615,
+        "percentage": 12.76,
+        "deltaSinceLastBucket": 2
+      },
+      {
+        "extension": ".yaml",
+        "displayName": "YAML",
+        "colorHex": "#CB171E",
+        "fileCount": 510,
+        "percentage": 10.58,
+        "deltaSinceLastBucket": 8
+      },
+      {
+        "extension": "Makefile",
+        "displayName": "Makefile",
+        "colorHex": "#427819",
+        "fileCount": 142,
+        "percentage": 2.95,
+        "deltaSinceLastBucket": 0
+      },
+      {
+        "extension": ".proto",
+        "displayName": "Protocol Buffers",
+        "colorHex": "#7A52C7",
+        "fileCount": 98,
+        "percentage": 2.03,
+        "deltaSinceLastBucket": 1
+      }
+    ]
+  },
+  "commitActivityGraph": {
+    "granularity": "day",
+    "totalCommitsInRange": 12840,
+    "commitsUpToCursor": 9796,
+    "peakBucketCount": 148,
+    "cursorBucketIndex": 3,
+    "buckets": [
+      {
+        "index": 0,
+        "startTimestamp": "2026-12-09T00:00:00Z",
+        "endTimestamp": "2026-12-09T23:59:59Z",
+        "commitCount": 64,
+        "filesAdded": 19,
+        "filesModified": 112,
+        "filesDeleted": 4,
+        "topContributor": "alex-dev"
+      },
+      {
+        "index": 1,
+        "startTimestamp": "2026-12-10T00:00:00Z",
+        "endTimestamp": "2026-12-10T23:59:59Z",
+        "commitCount": 148,
+        "filesAdded": 45,
+        "filesModified": 230,
+        "filesDeleted": 18,
+        "topContributor": "sara-k"
+      },
+      {
+        "index": 2,
+        "startTimestamp": "2026-12-11T00:00:00Z",
+        "endTimestamp": "2026-12-11T23:59:59Z",
+        "commitCount": 92,
+        "filesAdded": 11,
+        "filesModified": 154,
+        "filesDeleted": 9,
+        "topContributor": "m-chen"
+      },
+      {
+        "index": 3,
+        "startTimestamp": "2026-12-12T00:00:00Z",
+        "endTimestamp": "2026-12-12T23:59:59Z",
+        "commitCount": 51,
+        "filesAdded": 7,
+        "filesModified": 88,
+        "filesDeleted": 2,
+        "topContributor": "alex-dev"
+      }
+    ]
+  }
+}
