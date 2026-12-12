@@ -1,0 +1,88 @@
+name: Qelthrix Gource Loading Screen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  qelthrix-gource-loader:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout Qelthrix repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Display Qelthrix Gource-style loading screen
+        shell: bash
+        run: |
+          set -e
+
+          echo "================================================"
+          echo "     QELTHRIX - VISUALIZE ANY REPO OR GROUP"
+          echo "================================================"
+          echo "[1/4] downloading history..."
+          sleep 1
+
+          TOTAL_COMMITS=$(git rev-list --count HEAD)
+          CONTRIBUTORS=$(git log --format='%aN' | sort -u | wc -l)
+          FILES_TRACKED=$(git ls-files | wc -l)
+          REPO_NAME="${GITHUB_REPOSITORY:-Qelthrix}"
+
+          echo "[2/4] calculating commits..."
+          sleep 1
+
+          echo ""
+          echo "  Target      : ${REPO_NAME}"
+          echo "  Commits     : ${TOTAL_COMMITS}"
+          echo "  Authors     : ${CONTRIBUTORS}"
+          echo "  Tracked File: ${FILES_TRACKED}"
+          echo ""
+          echo "[3/4] mapping tree nodes & branches..."
+          sleep 1
+          echo "[4/4] rendering gource-style stream ready."
+          echo "=========================================="
+
+      - name: Save loading screen snapshot
+        shell: bash
+        run: |
+          mkdir -p .qelthrix
+          TOTAL_COMMITS=$(git rev-list --count HEAD)
+          CONTRIBUTORS=$(git log --format='%aN' | sort -u | wc -l)
+          FILES_TRACKED=$(git ls-files | wc -l)
+          REPO_NAME="${GITHUB_REPOSITORY:-Qelthrix}"
+
+          cat <<EOF > .qelthrix/gource-loader.txt
+          ==========================================
+                    QELTHRIX // GOURCE VIEW
+          ==========================================
+          [1/4] downloading history...
+          [2/4] calculating commits...
+
+            Target       : ${REPO_NAME}
+            Commits      : ${TOTAL_COMMITS}
+            Authors      : ${CONTRIBUTORS}
+            Tracked Files: ${FILES_TRACKED}
+
+          [3/4] mapping tree nodes & branches...
+          [4/4] rendering gource-style stream ready.
+          ==========================================
+          EOF
+          cat .qelthrix/gource-loader.txt
+
+      - name: Commit snapshot back to repository
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .qelthrix/gource-loader.txt
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(qelthrix): update gource loading screen snapshot [skip ci]"
+            git push
+          fi
+          
