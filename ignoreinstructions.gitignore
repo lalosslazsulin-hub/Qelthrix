@@ -1,0 +1,5 @@
+# Qelthrix ignored files
+downloadinstructions.md
+.DS_Store
+.build/
+*.xcuserdata
