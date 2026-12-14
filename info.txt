@@ -1,0 +1,1 @@
+gource is actually an open-source software made in 2009 by acaudwell, and this is qelthrix, a gource alternative, built entirely for IOS and MAC. and used by 3,000 people, installing it requires a zip file, and renaming it to .ipa (on iphones) or .pkg (on mac/macbooks)
