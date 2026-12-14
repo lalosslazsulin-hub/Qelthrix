@@ -1,0 +1,64 @@
+<svg
+  id="qelthrix-vm-extension-dots"
+  xmlns="http://w3.org"
+  viewBox="0 0 480 120"
+  width="480"
+  height="120"
+  role="img"
+  aria-label="Qelthrix VM file extension dot nodes"
+>
+  <defs>
+    <filter id="dot-glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3.2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <radialGradient id="core-highlight" cx="35%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85" />
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+    </radialGradient>
+
+    <g id="vm-dot-primitive">
+      <circle class="dot-halo" cx="0" cy="0" r="11" fill="currentColor" fill-opacity="0.18" />
+      <circle class="dot-body" cx="0" cy="0" r="6.5" fill="currentColor" filter="url(#dot-glow)" />
+      <circle class="dot-sheen" cx="0" cy="0" r="6.5" fill="url(#core-highlight)" />
+      <circle class="dot-ring" cx="0" cy="0" r="6.5" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="0.9" />
+    </g>
+  </defs>
+
+  <g class="vm-dot-layer" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#d8dee9" text-anchor="middle">
+    <g transform="translate(48, 52)" data-ext=".swift" style="color: #f05138;">
+      <use href="#vm-dot-primitive" />
+      <text y="28">.swift</text>
+    </g>
+
+    <g transform="translate(124, 52)" data-ext=".ts" style="color: #3178c6;">
+      <use href="#vm-dot-primitive" />
+      <text y="28">.ts</text>
+    </g>
+
+    <g transform="translate(200, 52)" data-ext=".svelte" style="color: #ff3e00;">
+      <use href="#vm-dot-primitive" />
+      <text y="28">.svelte</text>
+    </g>
+
+    <g transform="translate(276, 52)" data-ext=".c" style="color: #5c9ce6;">
+      <use href="#vm-dot-primitive" />
+      <text y="28">.c</text>
+    </g>
+
+    <g transform="translate(352, 52)" data-ext=".metal" style="color: #a87ffb;">
+      <use href="#vm-dot-primitive" />
+      <text y="28">.metal</text>
+    </g>
+
+    <g transform="translate(428, 52)" data-ext="(none)" style="color: #9aa5b1;">
+      <use href="#vm-dot-primitive" />
+      <text y="28">(none)</text>
+    </g>
+  </g>
+</svg>
