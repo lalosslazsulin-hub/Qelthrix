@@ -1,0 +1,5 @@
+{
+  "provider": "gitlab",
+  "target": "gitlab-org/gl-infra",
+  "max_commits": 957,201
+}
