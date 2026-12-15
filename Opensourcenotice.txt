@@ -1,4 +1,4 @@
-Open-source Notice, ©2023
+Open-source Notice, © 2023 Gource Visual Lab
 this notice is hereby usable, on charge of issues,
 to anyone who's forking the repo to make their alternatives,
 reading is allowed, and contributing to it is also allowed,
