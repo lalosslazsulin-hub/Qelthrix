@@ -1,11 +1,11 @@
 Open-Source Notice
 Copyright (c) 2023 Gource Visual Lab
 
-Permission is granted to anyone to use, read, fork, modify, and contribute to this repository, provided that all copies and derivative works comply with the rules below.
+Permission is strictly granted to anyone to use, read, fork, modify, and contribute to this repository, provided that all copies and derivative works comply with the rules below.
 
 Permissions
 
-- You may fork this repository and create alternative or derivative works.
+- You can fork this repo and create alternative or derivative works.
 - You may use, study, copy, distribute, and modify the project for personal or commercial purposes.
 - You may submit contributions, including bug fixes, documentation, and features.
 - Redistribution may be in source or compiled form.
@@ -19,11 +19,13 @@ Conditions
 - Do not add malware, malicious code, tracking software, or intentionally harmful behavior.
 - Do not use this project to delete, encrypt, corrupt, disclose, or otherwise damage data or systems without authorization.
 - Do not use the name or branding of Gource Visual Lab to imply endorsement of a derivative work.
+- Don't impersonate this repo with others.
 
 Limitations
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+THE SOFTWARE DEFINITELY IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY MALWARE, KIND OR, EXPRESS, IMPLIED, AND IMPOSSIBLE TO RECOVER WITHOUT THESE LIMITATIONS. INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
 
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE, ITS USE, OR OTHER DEALINGS WITH THE SOFTWARE. This limitation includes, but is not limited to, loss of data, loss of availability, service interruption, and security incidents.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE, ITS USE, OR OTHER DEALINGS WITH THE SOFTWARE THE ONE RULESET WE HAVE TO REMEMBER IS NO FORCE DELETION. This limitation includes, but is not limited to, loss of data, loss of availability, service interruption, and security incidents.
 
 The maintainers are not obligated to provide support, updates, maintenance, or data recovery.
+that's for all!
