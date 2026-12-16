@@ -97,6 +97,11 @@ struct QelthrixView: View {
 
             VStack {
                 topControlBar
+
+                if !service.actions.isEmpty {
+                    actionStrip
+                }
+
                 Spacer()
 
                 if !service.events.isEmpty {
@@ -168,6 +173,36 @@ struct QelthrixView: View {
         }
         .padding(12)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private var actionStrip: some View {
+        HStack(spacing: 10) {
+            ForEach(service.actions) { action in
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(action.title)
+                            .font(.caption.bold())
+                        Text(action.detail)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                } icon: {
+                    Image(systemName: action.iconName)
+                        .foregroundStyle(.tint)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
+            }
+
+            if service.exactCommitCount > 0 {
+                Text("Commits: \(service.exactCommitCount)")
+                    .font(.caption.monospacedDigit())
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .background(.ultraThinMaterial, in: Capsule())
+            }
+        }
     }
 
     private var bottomTimelineHUD: some View {
