@@ -1,6 +1,4 @@
--- Statistics configuration for the Qelthrix visualization.
--- Lua module with small, reusable counters.
-
+-- Reusable statistics for Qelthrix
 local Statistics = {}
 
 Statistics.commits = 0
@@ -14,11 +12,7 @@ function Statistics.reset()
 end
 
 function Statistics.summary()
-    return {
-        commits = Statistics.commits,
-        files = Statistics.files,
-        contributors = Statistics.contributors
-    }
+    return Statistics.commits, Statistics.files, Statistics.contributors
 end
 
 return Statistics
