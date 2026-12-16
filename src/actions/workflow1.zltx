@@ -1,0 +1,40 @@
+@manifest {
+    module: "qelthrix.fs.watcher"
+    version: "1.0.0"
+}
+
+workflow FileSyncPipeline {
+    // Watch target directory recursively for create, modify, and delete events
+    trigger on fs.watch {
+        path: "./workspace/**"
+        events: [FILE_CREATED, FILE_MODIFIED, FILE_DELETED]
+        ignore: [".git/**", "*.tmp", ".DS_Store"]
+        debounce_ms: 150
+    }
+
+    // Execute when a file event fires
+    step dispatch(event) {
+        match event.type {
+            FILE_CREATED => {
+                log.info("Created: ${event.path}")
+                run task.index_file(path: event.path, timestamp: event.timestamp)
+            }
+            FILE_MODIFIED => {
+                log.info("Modified: ${event.path}")
+                run task.reindex_file(path: event.path, timestamp: event.timestamp)
+            }
+            FILE_DELETED => {
+                log.info("Deleted: ${event.path}")
+                run task.purge_node(path: event.path)
+            }
+        }
+    }
+
+    // Recompute graph/timeline state after handling the file event
+    step finalize(event) after dispatch {
+        emit "qelthrix.timeline.refresh" {
+            source_path: event.path
+            action: event.type
+        }
+    }
+}
