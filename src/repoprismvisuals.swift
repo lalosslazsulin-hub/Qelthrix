@@ -373,25 +373,24 @@ final class RepoHistoryService: ObservableObject {
         var page = 1
         while true {
             var components = URLComponents(string: "https://gitlab.com/api/v4/groups/\(group)/projects")
-            components?.queryItems = [URLQueryItem(name: "include_subgroups", value: "true"), URLQueryItem(name: "per_page", value: "100"), URLQueryItem(name: "page", value: String(page))]
+            components?.queryItems = [URLQueryItem(name: "include_subgroups", value: "true"), URLQueryItem(name: "per_page", value: "100")]
             guard let url = components?.url else { throw QelthrixRESTError.invalidURL }
             var request = URLRequest(url: url)
             applyGitLabToken(token, to: &request)
             let (data, response) = try await session.data(for: request)
             try validate(response)
-            let pageProjects = try JSONDecoder().decode([GitLabProjectDTO].self, from: data)
-            projects.append(contentsOf: pageProjects)
-            guard pageProjects.count == 100 else { break }
+            let found = try JSONDecoder().decode([GitLabProjectDTO].self, from: data)
+            projects.append(contentsOf: found)
+            guard found.count == 100 else { break }
             page += 1
         }
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         var events: [RepoCommitEvent] = []
+        let formatter = ISO8601DateFormatter()
         for project in projects {
             var commitPage = 1
             while true {
                 var components = URLComponents(string: "https://gitlab.com/api/v4/projects/\(project.id)/repository/commits")
-                components?.queryItems = [URLQueryItem(name: "per_page", value: "100"), URLQueryItem(name: "page", value: String(commitPage))]
+                components?.queryItems = [URLQueryItem(name: "per_page", value: "100")]
                 guard let url = components?.url else { throw QelthrixRESTError.invalidURL }
                 var request = URLRequest(url: url)
                 applyGitLabToken(token, to: &request)
@@ -399,7 +398,19 @@ final class RepoHistoryService: ObservableObject {
                 try validate(response)
                 let commits = try JSONDecoder().decode([GitLabCommitDTO].self, from: data)
                 for commit in commits {
-                    let changes = try await fetchGitLabDiffs(projectID: project.id, commitID: commit.id, token: token)
+                    var changes: [CommitFileChange] = []
+                    if let diffURL = URL(string: "https://gitlab.com/api/v4/projects/\(project.id)/repository/commits/\(commit.id)/diff") {
+                        var diffRequest = URLRequest(url: diffURL)
+                        applyGitLabToken(token, to: &diffRequest)
+                        let (diffData, diffResponse) = try await session.data(for: diffRequest)
+                        if (try? validate(diffResponse)) != nil {
+                            let diffs = (try? JSONDecoder().decode([GitLabDiffDTO].self, from: diffData)) ?? []
+                            changes = diffs.map { diff in
+                                let action: FileAction = diff.new_file ? .added : (diff.deleted_file ? .deleted : .modified)
+                                return CommitFileChange(path: diff.new_path.isEmpty ? diff.old_path : diff.new_path, action: action)
+                            }
+                        }
+                    }
                     let date = formatter.date(from: commit.created_at) ?? Date(timeIntervalSince1970: 0)
                     events.append(RepoCommitEvent(id: "\(project.id)-\(commit.id)", projectName: project.path_with_namespace, author: commit.author_name, timestamp: date, changes: changes))
                 }
@@ -409,23 +420,12 @@ final class RepoHistoryService: ObservableObject {
         }
         return events
     }
-
-    private func fetchGitLabDiffs(projectID: Int, commitID: String, token: String?) async throws -> [CommitFileChange] {
-        guard let url = URL(string: "https://gitlab.com/api/v4/projects/\(projectID)/repository/commits/\(commitID)/diff") else { throw QelthrixRESTError.invalidURL }
-        var request = URLRequest(url: url)
-        applyGitLabToken(token, to: &request)
-        let (data, response) = try await session.data(for: request)
-        try validate(response)
-        let diffs = try JSONDecoder().decode([GitLabDiffDTO].self, from: data)
-        return diffs.map { diff in
-            let action: FileAction = diff.new_file ? .added : (diff.deleted_file ? .deleted : .modified)
-            let path = diff.new_path.isEmpty ? diff.old_path : diff.new_path
-            return CommitFileChange(path: path, action: action)
-        }
-    }
-
-    private func applyBearerToken(_ token: String?, to request: inout URLRequest) {
-        if let token = token?.trimmingCharacters(in: .whitespacesAndNewlines), !token.isEmpty { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
-    }
-    private func applyGitLabToken(_ token: String?, to request: inout URLRequest) {
-        if let token = token?.trimmingCharacters(in: .whitespacesAndNewlines), !token.isEmpty { request.setValue(token, forHTTPHeaderField: "PRIVATE-TOKEN") }
+    private func applyBearerToken(_ token: String?, to request: inout URLRequest) { if let token = token?.trimmingCharacters(in: .whitespacesAndNewlines), !token.isEmpty { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") } }
+    private func applyGitLabToken(_ token: String?, to request: inout URLRequest) { if let token = token?.trimmingCharacters(in: .whitespacesAndNewlines), !token.isEmpty { request.setValue(token, forHTTPHeaderField: "PRIVATE-TOKEN") } }
+    private func validate(_ response: URLResponse) throws { guard let http = response as? HTTPURLResponse else { throw QelthrixRESTError.invalidURL }; guard (200...299).contains(http.statusCode) else { throw QelthrixRESTError.httpStatus(http.statusCode) } }
+}
+private struct GitHubCommitDTO: Decodable { let sha: String; let commit: InnerCommit }
+private struct InnerCommit: Decodable { let author: InnerAuthor }
+private struct InnerAuthor: Decodable { let name: String; let date: String }
+private struct GitHubCommitDetailDTO: Decodable { let files: [GitHubFileDTO] }
+private struct GitHubFileDTO: Decodable { let filename: String; let status: String }
