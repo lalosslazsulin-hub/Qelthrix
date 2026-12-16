@@ -1,19 +1,26 @@
-struct RepoPrismView: View {
+import SwiftUI
+
+struct QelthrixView: View {
     @StateObject private var service = RepoHistoryService()
     @StateObject private var engine = PrismGraphEngine()
 
     @State private var selectedSource: ForgeSource = .github
-    @State private var identifierInput: String = "apple/swift-collections"
-    @State private var apiToken: String = ""
+    @State private var identifierInput = "apple/swift-collections"
+    @State private var apiToken = ""
     @State private var panOffset: CGSize = .zero
-    @State private var zoomScale: CGFloat = 1.0
+    @State private var panStartOffset: CGSize = .zero
+    @State private var zoomScale: CGFloat = 1
+    @State private var zoomStartScale: CGFloat = 1
+
+    private var trimmedIdentifier: String {
+        identifierInput.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 
     var body: some View {
         ZStack {
             Color(red: 0.05, green: 0.06, blue: 0.09)
                 .ignoresSafeArea()
 
-            // 60/120fps Interactive Graph Canvas
             TimelineView(.animation) { timeline in
                 Canvas { context, size in
                     engine.update(at: timeline.date)
@@ -26,7 +33,6 @@ struct RepoPrismView: View {
                     context.translateBy(x: center.x, y: center.y)
                     context.scaleBy(x: zoomScale, y: zoomScale)
 
-                    // 1. Draw Branches
                     for node in engine.nodes.values {
                         guard let parentID = node.parentID,
                               let parent = engine.nodes[parentID] else { continue }
@@ -42,7 +48,6 @@ struct RepoPrismView: View {
                         )
                     }
 
-                    // 2. Draw Nodes & Commit Pulses
                     for node in engine.nodes.values {
                         if node.pulseRadius > 0 {
                             let pulseRect = CGRect(
@@ -68,25 +73,36 @@ struct RepoPrismView: View {
                     }
                 }
             }
-            .gesture(
+            .simultaneousGesture(
                 DragGesture()
                     .onChanged { value in
-                        panOffset = value.translation
+                        panOffset = CGSize(
+                            width: panStartOffset.width + value.translation.width,
+                            height: panStartOffset.height + value.translation.height
+                        )
+                    }
+                    .onEnded { _ in
+                        panStartOffset = panOffset
                     }
             )
-            .gesture(
+            .simultaneousGesture(
                 MagnificationGesture()
                     .onChanged { scale in
-                        zoomScale = max(0.3, min(scale, 4.0))
+                        zoomScale = min(4, max(0.3, zoomStartScale * scale))
+                    }
+                    .onEnded { _ in
+                        zoomStartScale = zoomScale
                     }
             )
 
-            // Top & Bottom HUD Controls
             VStack {
                 topControlBar
                 Spacer()
+
                 if !service.events.isEmpty {
                     bottomTimelineHUD
+                } else if !service.isLoading, service.errorMessage == nil {
+                    emptyState
                 }
             }
             .padding()
@@ -105,10 +121,11 @@ struct RepoPrismView: View {
                 .frame(maxWidth: 240)
 
                 TextField(
-                    selectedSource == .github ? "owner/repo" : "gitlab-group-slug",
+                    selectedSource == .github ? "owner/repo" : "GitLab group slug",
                     text: $identifierInput
                 )
                 .textFieldStyle(.roundedBorder)
+                .autocorrectionDisabled()
                 #if os(iOS)
                 .textInputAutocapitalization(.never)
                 #endif
@@ -117,17 +134,7 @@ struct RepoPrismView: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 160)
 
-                Button {
-                    Task {
-                        await service.loadVisualization(
-                            source: selectedSource,
-                            identifier: identifierInput,
-                            token: apiToken
-                        )
-                        engine.load(events: service.events)
-                        engine.isPlaying = true
-                    }
-                } label: {
+                Button(action: visualize) {
                     if service.isLoading {
                         ProgressView()
                             .controlSize(.small)
@@ -136,13 +143,27 @@ struct RepoPrismView: View {
                     }
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(identifierInput.isEmpty || service.isLoading)
+                .disabled(trimmedIdentifier.isEmpty || service.isLoading)
+
+                if panOffset != .zero || zoomScale != 1 {
+                    Button("Reset View", systemImage: "arrow.counterclockwise") {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            panOffset = .zero
+                            panStartOffset = .zero
+                            zoomScale = 1
+                            zoomStartScale = 1
+                        }
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.bordered)
+                }
             }
 
             if let errorMessage = service.errorMessage {
-                Text(errorMessage)
+                Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
                     .foregroundStyle(.red)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .padding(12)
@@ -161,6 +182,7 @@ struct RepoPrismView: View {
                     .font(.title3)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(engine.isPlaying ? "Pause visualization" : "Play visualization")
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(engine.activeAuthor.isEmpty ? "Ready" : "Contributor: \(engine.activeAuthor)")
@@ -180,5 +202,29 @@ struct RepoPrismView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private var emptyState: some View {
+        Text("Enter a repository to visualize its history")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(.ultraThinMaterial, in: Capsule())
+    }
+
+    private func visualize() {
+        Task {
+            await service.loadVisualization(
+                source: selectedSource,
+                identifier: trimmedIdentifier,
+                token: apiToken.trimmingCharacters(in: .whitespacesAndNewlines)
+            )
+
+            if !service.events.isEmpty {
+                engine.load(events: service.events)
+                engine.isPlaying = true
+            }
+        }
     }
 }
