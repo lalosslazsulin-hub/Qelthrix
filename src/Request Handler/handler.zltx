@@ -1,0 +1,147 @@
+@manifest(
+  module: "qelthrix.net.request_handler",
+  version: "1.4.0",
+  target: "native_bridge",
+  strict: true
+)
+
+@macro define_endpoint(id, host, pattern, provider_enum) {
+  endpoint $id {
+    allowed_host: $host
+    path_regex: $pattern
+    provider: $provider_enum
+    rate_limit_rpm: 60
+    timeout_ms: 8500
+  }
+}
+
+@macro emit_error(code, message, recoverable) {
+  return RequestResult.Failure(
+    status: $code,
+    reason: $message,
+    can_retry: $recoverable,
+    timestamp: sys.clock.now_utc()
+  )
+}
+
+@define_endpoint("github_repo", "github.com", "^/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/?$", Provider.GitHub)
+@define_endpoint("gitlab_group", "gitlab.com", "^/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*/?$", Provider.GitLab)
+
+schema IncomingLinkPayload {
+  raw_url: String @trim @non_empty
+  provider_hint: Optional<String>
+  branch_or_subgroup: Optional<String>
+  max_commits: Int = 2500 @range(10, 50000)
+  include_merges: Bool = false
+}
+
+enum Provider {
+  GitHub = 1,
+  GitLab = 2
+}
+
+struct NormalizedTarget {
+  provider: Provider
+  owner_or_group: String
+  repo_slug: Optional<String>
+  api_endpoint: String
+  cache_key: String
+}
+
+handler VisualizationRequestHandler {
+  state active_requests: Map<String, Int> = {}
+  state session_token: Optional<String> = env.get("QELTHRIX_API_TOKEN")
+
+  fn handle_paste(payload: IncomingLinkPayload) -> RequestResult {
+    let parsed = net.url.parse(payload.raw_url)
+    if !parsed.is_valid {
+      @emit_error(400, "Malformed URL provided in link paster.", false)
+    }
+
+    let host = parsed.host.to_lower()
+    if host == "github.com" || host == "https://github.com" {
+      return self.route_github(parsed, payload)
+    }
+
+    if host == "gitlab.com" || host == "https://gitlab.com" {
+      return self.route_gitlab(parsed, payload)
+    }
+
+    @emit_error(422, "Unsupported host. Only GitHub repositories and GitLab groups are supported.", false)
+  }
+
+  fn route_github(url: ParsedUrl, payload: IncomingLinkPayload) -> RequestResult {
+    let segments = url.path.split("/").filter(s => s.len() > 0)
+    if segments.len() < 2 {
+      @emit_error(400, "GitHub URL must include both owner and repository name.", false)
+    }
+
+    let owner = segments[0]
+    let repo = segments[1].strip_suffix(".git")
+    let api_url = "https://github.com{owner}/${repo}/commits?per_page=100"
+
+    let target = NormalizedTarget {
+      provider: Provider.GitHub,
+      owner_or_group: owner,
+      repo_slug: Some(repo),
+      api_endpoint: api_url,
+      cache_key: "gh:${owner}/${repo}:${payload.max_commits}"
+    }
+
+    return self.dispatch(target, payload)
+  }
+
+  fn route_gitlab(url: ParsedUrl, payload: IncomingLinkPayload) -> RequestResult {
+    let clean_path = url.path.trim_chars("/")
+    if clean_path.len() == 0 {
+      @emit_error(400, "GitLab URL must specify a valid group path.", false)
+    }
+
+    let encoded_group = net.url.encode_component(clean_path)
+    let api_url = "https://gitlab.com{encoded_group}/projects?include_subgroups=true"
+
+    let target = NormalizedTarget {
+      provider: Provider.GitLab,
+      owner_or_group: clean_path,
+      repo_slug: None,
+      api_endpoint: api_url,
+      cache_key: "gl:${clean_path}:${payload.max_commits}"
+    }
+
+    return self.dispatch(target, payload)
+  }
+
+  fn dispatch(target: NormalizedTarget, payload: IncomingLinkPayload) -> RequestResult {
+    if self.active_requests.contains(target.cache_key) {
+      @emit_error(409, "A visualization request for this target is already in progress.", true)
+    }
+
+    self.active_requests.insert(target.cache_key, sys.clock.now_ms())
+    defer self.active_requests.remove(target.cache_key)
+
+    let headers = Map<String, String> {
+      "Accept": "application/json",
+      "User-Agent": "Qelthrix-Engine/1.4"
+    }
+
+    if let token = self.session_token {
+      if target.provider == Provider.GitHub {
+        headers.insert("Authorization", "Bearer ${token}")
+      } else {
+        headers.insert("PRIVATE-TOKEN", token)
+      }
+    }
+
+    let response = net.http.get(target.api_endpoint, headers: headers, timeout_ms: 8500)
+    if response.status_code != 200 {
+      @emit_error(response.status_code, "Upstream API returned status ${response.status_code}.", response.status_code >= 500)
+    }
+
+    return RequestResult.Success(
+      target: target,
+      raw_json: response.body,
+      commit_limit: payload.max_commits,
+      include_merges: payload.include_merges
+    )
+  }
+}
