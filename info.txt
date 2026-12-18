@@ -1,1 +1,70 @@
-gource is actually an open-source software made in 2009 by acaudwell, and this is qelthrix, a gource alternative, built entirely for IOS and MAC. and used by 3,000 people, installing it requires a zip file, and renaming it to .ipa (on iphones) or .pkg (on mac/macbooks)
+PROJECT: Qelthrix
+STATUS: Open-source software
+
+SECTION: Origin
+Qelthrix is a project inspired by Gource.
+Gource is open-source software created in 2009.
+Gource was created by acaudwell.
+Qelthrix provides an alternative to Gource.
+
+SECTION: Purpose
+Qelthrix visualizes GitHub repositories.
+Qelthrix visualizes GitLab groups.
+Visualization presents repository and group activity over time.
+The app is designed to make project history easier to explore.
+
+SECTION: Platforms
+Qelthrix is built for iOS.
+Qelthrix is built for Mac.
+The project also serves iPhone users.
+The project also serves Mac and MacBook users.
+
+SECTION: Audience
+Approximately 3,000 people use Qelthrix.
+This usage statement is retained from the original project description.
+
+SECTION: Licensing
+Qelthrix is MIT licensed.
+The MIT license permits reuse with attribution and notice.
+
+SECTION: Distribution
+Installation requires a ZIP file.
+On iPhone, the ZIP contents can be renamed to a .ipa file.
+On Mac or MacBook, the ZIP contents can be renamed to a .pkg file.
+
+SECTION: Installation Notes
+Obtain the Qelthrix ZIP file.
+Save the ZIP file to the target device.
+Confirm the file format before proceeding.
+For iPhone, change the file extension to .ipa.
+For Mac or MacBook, change the file extension to .pkg.
+Install the renamed package using the platform's normal process.
+
+SECTION: Software Summary
+Name: Qelthrix
+Category: Repository and group visualization
+Primary platforms: iOS and Mac
+Primary sources: GitHub repositories and GitLab groups
+Temporal view: Project activity over time
+
+SECTION: Relationship to Gource
+Gource: Open-source software
+Gource year: 2009
+Gource creator: acaudwell
+Qelthrix relationship: Alternative implementation
+
+SECTION: Facts
+The project is open source.
+The project supports iOS.
+The project supports Mac.
+The project visualizes GitHub repositories.
+The project visualizes GitLab groups.
+The project reports use by 3,000 people.
+The project requires a ZIP-based installation package.
+The iPhone package format is .ipa.
+The Mac package format is .pkg.
+The project license is MIT.
+
+SECTION: Compatibility
+iOS: Supported
+Mac: Supported
