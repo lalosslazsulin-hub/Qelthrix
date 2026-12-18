@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QelthrixAvatarConfig version="1.0">
+    <!-- Global Avatar Resolution Settings -->
+    <Settings>
+        <AutoDetectCustomAvatars enabled="true" />
+        <FallbackStrategy mode="default_vector" cacheDurationSeconds="3600" />
+        <HTTPValidation verifyStatus200="true" ignoreZeroByteImages="true" />
+    </Settings>
+
+    <!-- Rules to identify non-custom / auto-generated avatars (Identicons) -->
+    <IdenticonDetectionRules>
+        <!-- GitHub default identicon URL pattern -->
+        <Rule id="github_identicon" provider="github" matchType="regex">
+            <Pattern><![CDATA[https?://avatars\.githubusercontent\.com/u/\d+\?.*v=\d+.*identicon]]></Pattern>
+            <Action>USE_DEFAULT</Action>
+        </Rule>
+
+        <!-- GitHub direct identicon endpoint -->
+        <Rule id="github_identicon_path" provider="github" matchType="contains">
+            <Pattern>https://github.com</Pattern>
+            <Action>USE_DEFAULT</Action>
+        </Rule>
+
+        <!-- GitLab default generated avatars / Gravatar fallback -->
+        <Rule id="gitlab_gravatar_identicon" provider="gitlab" matchType="regex">
+            <Pattern><![CDATA[https?://(www\.|secure\.)?gravatar\.com/avatar/[a-f0-9]+.*d=(identicon|retro|monsterid|wavatar|robohash|blank)]]></Pattern>
+            <Action>USE_DEFAULT</Action>
+        </Rule>
+
+        <!-- Generic empty or null avatar URL -->
+        <Rule id="empty_url" provider="any" matchType="empty">
+            <Pattern></Pattern>
+            <Action>USE_DEFAULT</Action>
+        </Rule>
+    </IdenticonDetectionRules>
+
+    <!-- Custom Profile Picture Acceptance Criteria -->
+    <CustomAvatarRules>
+        <Rule id="valid_custom_image" priority="1">
+            <AllowedMimeTypes>
+                <MimeType>image/png</MimeType>
+                <MimeType>image/jpeg</MimeType>
+                <MimeType>image/webp</MimeType>
+                <MimeType>image/gif</MimeType>
+            </AllowedMimeTypes>
+            <MinDimensions width="32" height="32" />
+            <Action>USE_CUSTOM_URL</Action>
+        </Rule>
+    </CustomAvatarRules>
+
+    <!-- Default Fallback Avatar Definition (Embedded SVG) -->
+    <DefaultAvatar id="qelthrix_default_node" format="svg">
+        <ColorPalette randomization="deterministic_hash">
+            <Hex>#3B82F6</Hex>
+            <Hex>#10B981</Hex>
+            <Hex>#F59E0B</Hex>
+            <Hex>#8B5CF6</Hex>
+            <Hex>#EC4899</Hex>
+        </ColorPalette>
+        <VectorTemplate><![CDATA[
+            <svg xmlns="http://w3.org" viewBox="0 0 64 64" width="64" height="64">
+                <circle cx="32" cy="32" r="30" fill="{{AVATAR_COLOR}}" stroke="#FFFFFF" stroke-width="2" />
+                <circle cx="32" cy="24" r="10" fill="#FFFFFF" opacity="0.9" />
+                <path d="M16 50 C16 39, 48 39, 48 50" fill="#FFFFFF" opacity="0.9" />
+            </svg>
+        ]]></VectorTemplate>
+    </DefaultAvatar>
+</QelthrixAvatarConfig>
