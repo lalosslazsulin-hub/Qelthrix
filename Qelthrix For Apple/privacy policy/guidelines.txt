@@ -1,13 +1,6 @@
-guidelines for Qelthrix:
-don't export videos too large, it wastes memory,
-imagine you wasted a lot of memory for a 8k visualization.
+Guidelines for Qelthrix
 
-don't make your GitHub Repository contain more than 50 thousand
-commits or don't contain more than 800 projects in your Gitlab Group.
-
-don't visualize private repos, it's unfair and 
-sometimes having to make it public is a massive
-waste of time.
-don't make a file extension key contain make than 23 files,
-it breaks through the border of your screen,
-use a Mac to fix it.
+- Export at a resolution and duration appropriate for the target device. Very large exports, such as 8K visualizations, consume significant memory and can make the app slow or unstable.
+- Keep repository workloads within practical limits. Do not exceed 50,000 commits in a GitHub repository or 800 projects in a GitLab group, as unusually large datasets can slow visualization and increase memory usage.
+- Do not visualize private repositories unless you are authorized to access and display their contents. Never publish private repository data publicly without explicit permission.
+- Limit each file-extension key to 23 files. Larger keys can extend beyond the edge of the screen; test long lists on macOS and adjust the layout if necessary.
