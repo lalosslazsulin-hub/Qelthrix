@@ -429,3 +429,6 @@ private struct GitLabDiffDTO: Decodable { let old_path: String; let new_path: St
 // Qelthrix REST and visualization support.
 // Qelthrix REST and visualization support.
 // Qelthrix REST and visualization support.
+  }
+ }
+}
