@@ -1,0 +1,156 @@
+{
+  "schemaVersion": "1.5",
+  "sceneMetadata": {
+    "sourceType": "github_repository",
+    "sourceIdentifier": "acme-corp/nova-engine",
+    "activeTimestamp": "2024-09-25T11:31:01Z",
+    "playbackState": {
+      "isPlaying": true,
+      "speedMultiplier": 1.5,
+      "currentFrame": 4820,
+      "totalFrames": 12000
+    },
+    "camera": {
+      "centerX": 142.5,
+      "centerY": -88.0,
+      "zoom": 0.85
+    }
+  },
+  "nodes": [
+    {
+      "id": "dir_root",
+      "type": "directory",
+      "name": "/",
+      "path": "/",
+      "parentId": null,
+      "depth": 0,
+      "position": { "x": 0.0, "y": 0.0 },
+      "velocity": { "x": 0.0, "y": 0.0 },
+      "radius": 18.0,
+      "opacity": 1.0,
+      "lastModified": "2024-09-25T11:31:01Z"
+    },
+    {
+      "id": "dir_src",
+      "type": "directory",
+      "name": "src",
+      "path": "/src",
+      "parentId": "dir_root",
+      "depth": 1,
+      "position": { "x": 115.4, "y": -64.2 },
+      "velocity": { "x": 0.12, "y": -0.05 },
+      "radius": 14.0,
+      "opacity": 1.0,
+      "lastModified": "2026-12-18T14:30:00Z"
+    },
+    {
+      "id": "file_renderer_swift",
+      "type": "file",
+      "name": "Renderer.swift",
+      "path": "/src/Renderer.swift",
+      "parentId": "dir_src",
+      "depth": 2,
+      "extension": "swift",
+      "colorHex": "#F05138",
+      "position": { "x": 168.0, "y": -102.5 },
+      "velocity": { "x": 0.0, "y": 0.0 },
+      "radius": 8.5,
+      "opacity": 1.0,
+      "isHighlighted": true,
+      "lastAction": "modify",
+      "lastModified": "2026-12-18T14:30:00Z"
+    },
+    {
+      "id": "file_physics_c",
+      "type": "file",
+      "name": "physics_solver.c",
+      "path": "/src/physics_solver.c",
+      "parentId": "dir_src",
+      "depth": 2,
+      "extension": "c",
+      "colorHex": "#555555",
+      "position": { "x": 145.2, "y": -22.8 },
+      "velocity": { "x": -0.04, "y": 0.08 },
+      "radius": 7.0,
+      "opacity": 0.92,
+      "isHighlighted": false,
+      "lastAction": "add",
+      "lastModified": "2026-12-16T09:15:00Z"
+    },
+    {
+      "id": "file_makefile",
+      "type": "file",
+      "name": "Makefile",
+      "path": "/Makefile",
+      "parentId": "dir_root",
+      "depth": 1,
+      "extension": null,
+      "colorHex": "#8E8E93",
+      "position": { "x": -78.4, "y": 54.1 },
+      "velocity": { "x": 0.0, "y": 0.0 },
+      "radius": 6.5,
+      "opacity": 0.75,
+      "isHighlighted": false,
+      "lastAction": "modify",
+      "lastModified": "2026-12-10T18:45:00Z"
+    }
+  ],
+  "edges": [
+    {
+      "sourceId": "dir_root",
+      "targetId": "dir_src",
+      "restLength": 130.0,
+      "strokeWidth": 2.0,
+      "opacity": 0.6
+    },
+    {
+      "sourceId": "dir_src",
+      "targetId": "file_renderer_swift",
+      "restLength": 65.0,
+      "strokeWidth": 1.5,
+      "opacity": 0.85
+    },
+    {
+      "sourceId": "dir_src",
+      "targetId": "file_physics_c",
+      "restLength": 65.0,
+      "strokeWidth": 1.2,
+      "opacity": 0.5
+    },
+    {
+      "sourceId": "dir_root",
+      "targetId": "file_makefile",
+      "restLength": 95.0,
+      "strokeWidth": 1.2,
+      "opacity": 0.4
+    }
+  ],
+  "contributors": [
+    {
+      "id": "user_01",
+      "username": "elena-dev",
+      "displayName": "Elena Rostova",
+      "avatarUrl": "https://githubusercontent.com",
+      "accentColorHex": "#34C759",
+      "position": { "x": 210.0, "y": -135.0 },
+      "opacity": 1.0,
+      "isActive": true,
+      "activeCommit": {
+        "sha": "a94f82c",
+        "message": "Optimize Metal render pass batching",
+        "timestamp": "2026-12-18T14:30:00Z"
+      }
+    }
+  ],
+  "activeBeams": [
+    {
+      "id": "beam_991",
+      "contributorId": "user_01",
+      "targetNodeId": "file_renderer_swift",
+      "action": "modify",
+      "colorHex": "#FF9500",
+      "progress": 0.68,
+      "intensity": 0.9
+    }
+  ]
+}
