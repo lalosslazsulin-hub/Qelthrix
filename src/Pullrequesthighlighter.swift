@@ -1,6 +1,3 @@
-//=====================================================================
-// QelthrixPullRequestVisualizer.swift
-//=====================================================================
 
 import Foundation
 import simd
@@ -186,10 +183,6 @@ func qxSetWireframeIntensity(
     _ branchID: UnsafePointer<CChar>,
     _ intensity: Float
 )
-
-//=====================================================================
-// Example Usage
-//=====================================================================
 
 let visualizer = PullRequestVisualizer()
 
