@@ -8,6 +8,24 @@ import simd
 public enum PullRequestState {
     case open
     case closed
+
+    fileprivate var branchOpacity: Float {
+        switch self {
+        case .open:
+            return 1.0
+        case .closed:
+            return 0.0
+        }
+    }
+
+    fileprivate var animationDuration: Float {
+        switch self {
+        case .open:
+            return 0.6
+        case .closed:
+            return 0.35
+        }
+    }
 }
 
 public struct PullRequestEvent {
@@ -23,6 +41,10 @@ public final class QelthrixBranchNode {
 
     public var wireframeIntensity: Float = 0.0
 
+    public var isHighlighted: Bool {
+        opacity > 0.0
+    }
+
     public init(id: String) {
         self.id = id
     }
@@ -31,10 +53,14 @@ public final class QelthrixBranchNode {
         to target: Float,
         duration: Float
     ) {
+        let clampedOpacity = min(max(target, 0.0), 1.0)
+        let clampedDuration = max(duration, 0.0)
+        opacity = clampedOpacity
+
         QelthrixNativeBridge.animateBranchOpacity(
             branchID: id,
-            targetOpacity: target,
-            duration: duration
+            targetOpacity: clampedOpacity,
+            duration: clampedDuration
         )
     }
 
@@ -63,8 +89,28 @@ public final class PullRequestVisualizer {
 
     public init() {}
 
+    public var highlightedBranchIDs: [String] {
+        branches
+            .filter { $0.value.isHighlighted }
+            .map(\.key)
+            .sorted()
+    }
+
     public func registerBranch(_ id: String) {
-        branches[id] = QelthrixBranchNode(id: id)
+        let normalizedID = id.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalizedID.isEmpty else {
+            return
+        }
+
+        branches[normalizedID] = QelthrixBranchNode(id: normalizedID)
+    }
+
+    public func unregisterBranch(_ id: String) {
+        branches[id] = nil
+    }
+
+    public func branch(for id: String) -> QelthrixBranchNode? {
+        branches[id]
     }
 
     public func handleEvent(
@@ -79,8 +125,8 @@ public final class PullRequestVisualizer {
         case .open:
 
             branch.animateOpacity(
-                to: 1.0,
-                duration: 0.6
+                to: event.state.branchOpacity,
+                duration: event.state.animationDuration
             )
 
             branch.triggerWireframePulse()
@@ -88,8 +134,8 @@ public final class PullRequestVisualizer {
         case .closed:
 
             branch.animateOpacity(
-                to: 0.0,
-                duration: 0.35
+                to: event.state.branchOpacity,
+                duration: event.state.animationDuration
             )
 
             branch.disableWireframe()
@@ -104,21 +150,27 @@ public enum QelthrixNativeBridge {
         targetOpacity: Float,
         duration: Float
     ) {
-        qxAnimateBranchOpacity(
-            branchID,
-            targetOpacity,
-            duration
-        )
+        branchID.withCString { branchPointer in
+            qxAnimateBranchOpacity(
+                branchPointer,
+                targetOpacity,
+                duration
+            )
+        }
     }
 
     public static func triggerWireframeEffect(
         branchID: String,
         intensity: Float
     ) {
-        qxSetWireframeIntensity(
-            branchID,
-            intensity
-        )
+        let clampedIntensity = min(max(intensity, 0.0), 1.0)
+
+        branchID.withCString { branchPointer in
+            qxSetWireframeIntensity(
+                branchPointer,
+                clampedIntensity
+            )
+        }
     }
 }
 
