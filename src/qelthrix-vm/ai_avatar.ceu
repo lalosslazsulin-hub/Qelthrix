@@ -1,0 +1,82 @@
+// qelthrix_avatar_face.ceu
+// Reactive renderer for AI-generated Qelthrix avatar faces
+
+// External C/Host graphics bindings
+native/pre do
+    typedef struct {
+        int bg_r, bg_g, bg_b;
+        int eye_r, eye_g, eye_b;
+        int eye_offset_x, eye_offset_y, eye_radius;
+        float brow_tilt;
+        float mouth_curve;
+        int mouth_width;
+        int blink_period_ms;
+    } AIFaceParams;
+
+    void qx_draw_circle(float cx, float cy, float r, int red, int grn, int blu);
+    void qx_draw_line(float x1, float y1, float x2, float y2, float thickness, int red, int grn, int blu);
+    void qx_draw_quad_curve(float x1, float y1, float cx, float cy, float x2, float y2, int red, int grn, int blu);
+end
+
+input int DT; // Frame delta time in milliseconds
+
+code/await RenderAvatarFace (var float center_x, var float center_y, var float radius, var _AIFaceParams& face) -> NEVER do
+    var bool is_blinking = false;
+    var float bob_offset = 0.0;
+    var float elapsed_sec = 0.0;
+
+    par do
+        // Trail 1: Autonomous AI Blinking Loop
+        loop do
+            await (face.blink_period_ms) ms;
+            is_blinking = true;
+            await 120 ms;
+            is_blinking = false;
+        end
+    with
+        // Trail 2: Subtle AI Idle Breathing / Hover Motion
+        loop do
+            var int dt = await DT;
+            elapsed_sec = elapsed_sec + (dt as float) / 1000.0;
+            bob_offset = _sinf(elapsed_sec * 3.0) * 2.0;
+        end
+    with
+        // Trail 3: Frame Rendering Loop
+        loop do
+            await DT;
+            var float cy = center_y + bob_offset;
+
+            // 1. Draw Avatar Head / Base Visor
+            _qx_draw_circle(center_x, cy, radius, face.bg_r, face.bg_g, face.bg_b);
+
+            // 2. Draw Left & Right Eyes (Open vs. Blinking)
+            var float lx = center_x - (face.eye_offset_x as float);
+            var float rx = center_x + (face.eye_offset_x as float);
+            var float ey = cy + (face.eye_offset_y as float);
+
+            if is_blinking then
+                _qx_draw_line(lx - 4.0, ey, lx + 4.0, ey, 2.0, face.eye_r, face.eye_g, face.eye_b);
+                _qx_draw_line(rx - 4.0, ey, rx + 4.0, ey, 2.0, face.eye_r, face.eye_g, face.eye_b);
+            else
+                _qx_draw_circle(lx, ey, face.eye_radius as float, face.eye_r, face.eye_g, face.eye_b);
+                _qx_draw_circle(rx, ey, face.eye_radius as float, face.eye_r, face.eye_g, face.eye_b);
+            end
+
+            // 3. Draw Expressive Eyebrows
+            var float brow_y = ey - (face.eye_radius as float) - 4.0;
+            var float tilt_dy = _sinf(face.brow_tilt) * 4.0;
+            _qx_draw_line(lx - 5.0, brow_y - tilt_dy, lx + 5.0, brow_y + tilt_dy, 1.5, face.eye_r, face.eye_g, face.eye_b);
+            _qx_draw_line(rx - 5.0, brow_y + tilt_dy, rx + 5.0, brow_y - tilt_dy, 1.5, face.eye_r, face.eye_g, face.eye_b);
+
+            // 4. Draw AI Mouth Curve (Quadratic Bezier)
+            var float half_mw = (face.mouth_width as float) / 2.0;
+            var float my = cy + (radius * 0.35);
+            _qx_draw_quad_curve(
+                center_x - half_mw, my,
+                center_x, my + face.mouth_curve,
+                center_x + half_mw, my,
+                face.eye_r, face.eye_g, face.eye_b
+            );
+        end
+    end
+end
